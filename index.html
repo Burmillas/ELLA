@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071F19">
+  <meta name="description" content="ELLA ajuda você a avaliar mensagens, links e imagens suspeitas com mais autonomia e segurança.">
+  <title>ELLA — apoio para navegar com segurança</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="icon" href="data:,">
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo" aria-label="Pular para o conteúdo principal">Pular para o conteúdo principal</a>
+  <header class="site-header">
+    <div class="wrap">
+      <p class="brand">ELLA</p>
+      <p class="tagline">Informação para você decidir com mais segurança.</p>
+    </div>
+  </header>
+
+  <main id="conteudo" class="wrap">
+    <section class="intro" aria-labelledby="titulo-principal">
+      <h1 id="titulo-principal">Vamos olhar isso juntas?</h1>
+      <p>Cole uma mensagem ou link, ou escolha uma imagem. A ELLA procura sinais de risco e explica o que encontrou.</p>
+    </section>
+
+    <section id="reader-tools" class="reader-tools panel" aria-labelledby="reader-heading">
+      <h2 id="reader-heading">Ouvir e percorrer a tela</h2>
+      <p>Ao abrir, a ELLA fala uma orientação inicial. Use os controles para ouvir novamente, percorrer os textos ou interromper a fala.</p>
+      <fieldset class="adaptation-settings">
+        <legend>Modo Adaptação: velocidade da fala</legend>
+        <label for="speech-rate">Velocidade da voz da ELLA</label>
+        <select id="speech-rate" aria-label="Escolher a velocidade da fala da ELLA">
+          <option value="0.8">Mais devagar</option>
+          <option value="1" selected>Normal</option>
+          <option value="1.2">Mais rápida</option>
+        </select>
+        <p class="hint">A velocidade escolhida fica salva somente neste aparelho e vale para os guias e as respostas faladas.</p>
+      </fieldset>
+      <div class="button-stack">
+        <button id="welcome-button" class="button button-primary" type="button" aria-label="Ouvir novamente a orientação inicial da ELLA">Ouvir orientação inicial</button>
+        <button id="read-page-button" class="button button-secondary" type="button" aria-label="Ouvir em voz alta o conteúdo da página">Ouvir a página inteira</button>
+        <button id="read-previous-button" class="button button-secondary" type="button" aria-label="Ouvir o item de texto anterior da página">Ouvir item anterior</button>
+        <button id="read-next-button" class="button button-secondary" type="button" aria-label="Ouvir o próximo item de texto da página">Ouvir próximo item</button>
+        <button id="reader-stop-button" class="button button-secondary" type="button" aria-label="Interromper imediatamente toda fala da ELLA">Interromper leitura em voz alta</button>
+      </div>
+      <p id="reader-status" class="status" role="status" aria-live="polite">A orientação será falada ao abrir. Se não ouvir, use os controles acima.</p>
+      <p class="hint">Leitores de tela nativos anunciam os títulos, rótulos e botões. Terminais Braille podem apresentar esses textos quando conectados e configurados pelo sistema do aparelho.</p>
+    </section>
+
+    <section class="privacy notice" aria-labelledby="privacidade-titulo">
+      <h2 id="privacidade-titulo">Sua privacidade importa</h2>
+      <p>As mensagens, os links e as imagens analisados ficam no seu aparelho e não são enviados pela ELLA a servidores. O leitor de imagens é carregado pela internet. O reconhecimento de voz depende do navegador e pode usar um serviço externo; use os botões se preferir não falar.</p>
+    </section>
+
+    <section class="analyzer panel" aria-labelledby="analise-titulo">
+      <h2 id="analise-titulo">Analisar uma mensagem, link ou imagem</h2>
+      <label for="content-input">Cole aqui o texto, link ou mensagem que recebeu</label>
+      <textarea id="content-input" rows="6" placeholder="O conteúdo fica apenas neste aparelho." aria-label="Texto ou link suspeito para analisar"></textarea>
+
+      <div class="file-field">
+        <label for="image-input">Escolher uma imagem ou captura de tela</label>
+        <input id="image-input" type="file" accept="image/*" aria-label="Escolher imagem ou captura de tela para leitura">
+        <p id="file-name" class="hint">Você também pode analisar só um texto ou link.</p>
+      </div>
+
+      <div class="button-stack">
+        <button id="pre-pix-button" class="button button-danger" type="button" aria-label="Escolher um print ou conferir o texto da revisão do Pix antes de abrir o aplicativo do banco">Conferir destinatário e valor antes do Pix</button>
+        <button id="analyze-button" class="button button-primary" type="button" aria-label="Analisar agora o texto, link ou imagem escolhido">Analisar conteúdo agora</button>
+        <button id="voice-button" class="button button-secondary" type="button" aria-label="Falar com a ELLA usando o microfone">Falar com a ELLA</button>
+      </div>
+      <p id="voice-status" class="status" role="status" aria-live="polite">Diga analisar, repetir, parar, ajuda, denúncia ou ler tela. Qualquer outra fala será escrita no campo para você revisar.</p>
+      <p class="hint">A ELLA tenta escolher uma voz feminina em português, se o aparelho oferecer uma; caso contrário, usa a voz padrão.</p>
+      <p id="loading-status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="result-section" class="result panel" aria-labelledby="result-heading" aria-live="assertive" aria-atomic="true" hidden>
+      <h2 id="result-heading" tabindex="-1">Resultado da análise</h2>
+      <div id="result-content"></div>
+      <div class="button-stack result-controls">
+        <button id="repeat-button" class="button button-secondary" type="button" aria-label="Repetir em voz alta a última explicação da ELLA">Repetir explicação</button>
+        <button id="stop-button" class="button button-secondary" type="button" aria-label="Interromper imediatamente a fala da ELLA">Interromper fala</button>
+      </div>
+    </section>
+
+    <section class="bank-guides panel" aria-labelledby="bank-guides-heading">
+      <h2 id="bank-guides-heading">Guias de Navegação Bancária Acessível</h2>
+      <p>Os guias ficam disponíveis sem internet e usam a velocidade de fala escolhida no Modo Adaptação.</p>
+      <div class="button-stack">
+        <button class="button button-secondary bank-guide" type="button" aria-pressed="false" data-guide="pix" aria-label="Ouvir o guia para fazer um Pix com leitor de tela e conferir os dados antes da senha">Como fazer um Pix usando leitor de tela com segurança</button>
+        <button class="button button-secondary bank-guide" type="button" aria-pressed="false" data-guide="balance" aria-label="Ouvir o guia para consultar saldo e extrato com autonomia">Como consultar saldo e extrato sem depender de outra pessoa</button>
+        <button class="button button-secondary bank-guide" type="button" aria-pressed="false" data-guide="protect" aria-label="Ouvir o guia para reconhecer armadilhas bancárias e proteger senhas">Como identificar armadilhas bancárias e proteger suas senhas</button>
+      </div>
+      <p class="hint">Toque novamente no guia ativo ou use “Interromper leitura em voz alta” para parar a fala.</p>
+    </section>
+
+    <section id="support-section" class="support panel" aria-labelledby="support-heading">
+      <h2 id="support-heading">Precisa de apoio?</h2>
+      <p>Se alguém estiver em perigo imediato, ligue para a Polícia Militar pelo 190. Para orientação sobre violência contra a mulher, ligue 180.</p>
+      <div class="button-stack">
+        <a class="button button-danger" href="tel:180" aria-label="Ligar para a Central de Atendimento à Mulher, número 180">Ligar para a Central da Mulher — 180</a>
+        <a class="button button-danger" href="tel:190" aria-label="Ligar para a Polícia Militar, número 190">Ligar para a Polícia Militar — 190</a>
+        <button class="button button-secondary external-trigger" type="button" data-url="https://new.safernet.org.br/denuncie" aria-label="Ver aviso e abrir as orientações da SaferNet em outro site">Abrir orientações da SaferNet</button>
+        <button class="button button-secondary external-trigger" type="button" data-url="https://www.gov.br/pt-br/servicos/registrar-ocorrencia-policial-online" aria-label="Ver aviso e abrir o serviço oficial de ocorrência on-line em outro site">Abrir serviço oficial de ocorrência on-line</button>
+      </div>
+      <p class="hint">Os números de telefone podem não funcionar em todos os aparelhos. Abrir um site externo pode deixar registro no navegador ou na rede que você usa.</p>
+    </section>
+
+    <section class="examples panel" aria-labelledby="examples-heading">
+      <h2 id="examples-heading">Exemplos rápidos para testar a ELLA</h2>
+      <p>Estes exemplos são fictícios e servem apenas para demonstração.</p>
+      <div class="button-stack">
+        <button class="button button-secondary example-button" type="button" data-example="pix" aria-label="Preencher e analisar o exemplo de comprovante Pix agendado">Testar exemplo de comprovante Pix agendado</button>
+        <button class="button button-secondary example-button" type="button" data-example="bank" aria-label="Preencher e analisar o exemplo de link bancário falso">Testar exemplo de link bancário falso</button>
+        <button class="button button-secondary example-button" type="button" data-example="threat" aria-label="Preencher e analisar o exemplo de mensagem com chantagem e rastreamento">Testar exemplo de mensagem com chantagem e rastreamento</button>
+        <button class="button button-secondary example-button" type="button" data-example="pre-pix" aria-label="Preencher e analisar um exemplo de conferência de destinatário e valor antes do Pix">Testar exemplo de conferência antes do Pix</button>
+      </div>
+    </section>
+
+    <section class="first-steps panel" aria-labelledby="first-steps-heading">
+      <h2 id="first-steps-heading">Trilha Primeiros Passos (Para quem perdeu a visão recentemente)</h2>
+      <div class="button-stack first-steps-stack">
+        <button class="button button-secondary first-steps-guide" type="button" aria-pressed="false" data-guide="screen-reader">1. Como ativar o leitor de tela no celular</button>
+        <button class="button button-secondary first-steps-guide" type="button" aria-pressed="false" data-guide="bank-security">2. Como proteger suas senhas e seu banco sozinha</button>
+        <button class="button button-secondary first-steps-guide" type="button" aria-pressed="false" data-guide="rehabilitation">3. Onde buscar reabilitação e apoio gratuito</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>A ELLA ajuda a reconhecer sinais de alerta, mas não confirma se uma mensagem ou pagamento é verdadeiro. Confira sempre pelo aplicativo ou telefone oficial da instituição.</p>
+    </div>
+  </footer>
+
+  <dialog id="external-dialog" aria-labelledby="external-heading" aria-describedby="external-description">
+    <div class="dialog-content">
+      <h2 id="external-heading">Você vai sair da ELLA</h2>
+      <p id="external-description">Este site externo pode registrar sua visita. Se for seguro para você, escolha continuar. Caso contrário, feche esta janela.</p>
+      <div class="button-stack">
+          <a id="external-confirm" class="button button-primary" href="#" target="_blank" rel="noopener noreferrer" aria-label="Continuar para o site externo oficial em uma nova aba">Continuar para o site oficial</a>
+          <button id="external-cancel" class="button button-secondary" type="button" aria-label="Fechar o aviso e voltar para a ELLA">Voltar para a ELLA</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

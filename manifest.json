@@ -1,0 +1,36 @@
+{
+  "id": "./",
+  "name": "ELLA — apoio para navegar com segurança",
+  "short_name": "ELLA",
+  "description": "Assistente acessível para analisar mensagens, links e imagens com privacidade.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#071F19",
+  "theme_color": "#071F19",
+  "icons": [
+    {
+      "src": "ella-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "share_target": {
+    "action": "./share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "image",
+          "accept": ["image/*"]
+        }
+      ]
+    }
+  }
+}
